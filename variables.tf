@@ -20,6 +20,21 @@ EOT
       read   = optional(string)
     }))
   }))
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.private_endpoint_application_security_group_associations : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.private_endpoint_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_endpoint_application_security_group_associations : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.application_security_group_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
 }
 
